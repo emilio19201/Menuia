@@ -19,7 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 export default function Login() {
   const [correo, setCorreo] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth(); // ✅ Usamos login
+  const { login } = useAuth();
 
   const handleLogin = async () => {
     if (!correo.trim()) {
@@ -36,6 +36,17 @@ export default function Login() {
     } else {
       Alert.alert('Error', result.error || 'Credenciales incorrectas');
     }
+  };
+
+  const handleFacialLogin = () => {
+    if (!correo.trim()) {
+      Alert.alert('Error', 'Ingresa tu correo antes del reconocimiento facial');
+      return;
+    }
+    router.push({
+      pathname: '/camera',
+      params: { mode: 'login', correo: correo.trim().toLowerCase() }
+    });
   };
 
   return (
@@ -104,10 +115,7 @@ export default function Login() {
             
             <Pressable
               className="mt-4 w-full rounded-2xl border-2 border-gray-200 py-4 flex-row items-center justify-center"
-              onPress={() => router.push({
-                pathname: '/camera',
-                params: { mode: 'login' }
-              })}
+              onPress={handleFacialLogin}
             >
               <Ionicons name="scan-outline" size={24} color="#2563EB" />
               <Text className="ml-2 text-blue-600 font-semibold">Reconocimiento facial</Text>

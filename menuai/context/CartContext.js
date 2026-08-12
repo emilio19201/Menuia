@@ -1,62 +1,106 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+// src/context/CartContext.jsx
+import React, { createContext, useState, useEffect, useContext } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const CartContext = createContext(null);
-const STORAGE_KEY = '@cafeteria_carrito';
+export const CartContext = createContext();
 
-export function CartProvider({ children }) {
-  const [items, setItems] = useState([]); // [{ producto, cantidad }]
+export const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    (async () => {
-      const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
-    })();
+    loadCart();
   }, []);
 
   useEffect(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items]);
+    calculateTotals();
+    saveCart();
+  }, [cart]);
 
-  const addToCart = (producto, cantidad = 1) => {
-    setItems((prev) => {
-      const existing = prev.find((i) => i.producto.id === producto.id);
+  const loadCart = async () => {
+    try {
+      const storedCart = await AsyncStorage.getItem('cart');
+      if (storedCart) {
+        setCart(JSON.parse(storedCart));
+      }
+    } catch (error) {
+      console.error('Error loading cart:', error);
+    }
+  };
+
+  const saveCart = async () => {
+    try {
+      await AsyncStorage.setItem('cart', JSON.stringify(cart));
+    } catch (error) {
+      console.error('Error saving cart:', error);
+    }
+  };
+
+  const calculateTotals = () => {
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const totalPrice = cart.reduce((sum, item) => sum + (item.precio * item.quantity), 0);
+    setCartCount(count);
+    setTotal(totalPrice);
+  };
+
+  const addToCart = (product) => {
+    setCart(prev => {
+      const existing = prev.find(item => item.id === product.id);
       if (existing) {
-        return prev.map((i) =>
-          i.producto.id === producto.id ? { ...i, cantidad: i.cantidad + cantidad } : i
+        return prev.map(item =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
         );
       }
-      return [...prev, { producto, cantidad }];
+      return [...prev, { ...product, quantity: 1 }];
     });
   };
 
-  const removeFromCart = (productoId) => {
-    setItems((prev) => prev.filter((i) => i.producto.id !== productoId));
+  const removeFromCart = (productId) => {
+    setCart(prev => prev.filter(item => item.id !== productId));
   };
 
-  const updateQuantity = (productoId, cantidad) => {
-    if (cantidad <= 0) return removeFromCart(productoId);
-    setItems((prev) =>
-      prev.map((i) => (i.producto.id === productoId ? { ...i, cantidad } : i))
+  const updateQuantity = (productId, quantity) => {
+    if (quantity <= 0) {
+      removeFromCart(productId);
+      return;
+    }
+    setCart(prev =>
+      prev.map(item =>
+        item.id === productId
+          ? { ...item, quantity }
+          : item
+      )
     );
   };
 
-  const clearCart = () => setItems([]);
-
-  const total = items.reduce((sum, i) => sum + i.producto.precio * i.cantidad, 0);
-  const totalItems = items.reduce((sum, i) => sum + i.cantidad, 0);
+  const clearCart = () => {
+    setCart([]);
+  };
 
   return (
     <CartContext.Provider
-      value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, total, totalItems }}
+      value={{
+        cart,
+        total,
+        cartCount,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+      }}
     >
       {children}
     </CartContext.Provider>
   );
-}
+};
 
-export function useCart() {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart debe usarse dentro de <CartProvider>');
-  return ctx;
-}
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart debe usarse dentro de un CartProvider');
+  }
+  return context;
+};

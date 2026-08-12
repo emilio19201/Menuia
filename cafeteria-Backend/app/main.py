@@ -103,6 +103,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/login", response_model=schemas.LoginResponse)
 def login(login_data: schemas.LoginRequest, db: Session = Depends(get_db)):
+    
     user = crud.get_usuario_by_correo(db, login_data.correo)
     if not user:
         return schemas.LoginResponse(success=False, message="Usuario no encontrado", usuario=None)
