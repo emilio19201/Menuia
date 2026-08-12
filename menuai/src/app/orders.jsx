@@ -7,14 +7,28 @@ import {
   Pressable, 
   Alert, 
   RefreshControl,
-  ActivityIndicator 
+  ActivityIndicator,
+  StyleSheet
 } from 'react-native';
-import { useRouter } from 'expo-router'; // ✅ Importar router de expo-router
+import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext.js';
 import { getUserOrders } from '../../services/api';
 import { Ionicons } from '@expo/vector-icons';
 
+// ✅ Sombra movida a StyleSheet (evita el bug de NativeWind shadow-* + Expo Router
+// "Couldn't find a navigation context")
+const styles = StyleSheet.create({
+  cardShadow: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+});
+
 export default function Orders() {
+  const router = useRouter(); // ✅ Faltaba esta línea, por eso "router" no existía
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -49,8 +63,9 @@ export default function Orders() {
 
   const renderOrder = ({ item }) => (
     <Pressable
-      className="bg-white rounded-xl p-4 mb-3 shadow-sm border border-gray-100"
-      onPress={() => router.push(`/order-detail?id=${item.id}`)} // ✅ Usar router
+      className="bg-white rounded-xl p-4 mb-3 border border-gray-100"
+      style={styles.cardShadow}
+      onPress={() => router.push(`/order-detail?id=${item.id}`)}
     >
       <View className="flex-row justify-between items-center">
         <Text className="text-lg font-bold text-gray-900">#{item.id}</Text>
@@ -95,7 +110,7 @@ export default function Orders() {
         </Text>
         <Pressable
           className="mt-6 bg-blue-600 rounded-xl px-8 py-4"
-          onPress={() => router.push('/login')} // ✅ Usar router
+          onPress={() => router.push('/login')}
         >
           <Text className="text-white font-semibold">Iniciar sesión</Text>
         </Pressable>
@@ -123,7 +138,7 @@ export default function Orders() {
           </Text>
           <Pressable
             className="mt-6 bg-blue-600 rounded-xl px-8 py-4"
-            onPress={() => router.push('/products')} // ✅ Usar router
+            onPress={() => router.push('/products')}
           >
             <Text className="text-white font-semibold">Ver productos</Text>
           </Pressable>

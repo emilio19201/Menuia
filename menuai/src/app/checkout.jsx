@@ -1,13 +1,26 @@
 // src/app/checkout.jsx
 import { useState } from 'react';
-import { View, Text, Pressable, Alert, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, Pressable, Alert, ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { createOrder } from '../../services/api';
 import { Ionicons } from '@expo/vector-icons';
 
+// ✅ Sombras movidas a StyleSheet (evita el bug de NativeWind shadow-* + Expo Router
+// "Couldn't find a navigation context")
+const styles = StyleSheet.create({
+  cardShadow: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+});
+
 export default function Checkout() {
+  const router = useRouter(); // ✅ Faltaba esta línea, por eso "router" no existía
   const { cart, total, clearCart } = useCart();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -69,7 +82,7 @@ export default function Checkout() {
     <ScrollView className="flex-1 bg-gray-50">
       <View className="flex-1 p-4">
         {/* Resumen del carrito */}
-        <View className="bg-white rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-white rounded-xl p-4 mb-4" style={styles.cardShadow}>
           <Text className="text-lg font-bold text-gray-900 mb-3">
             Resumen del pedido
           </Text>
@@ -93,7 +106,7 @@ export default function Checkout() {
         </View>
 
         {/* Información de usuario */}
-        <View className="bg-white rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-white rounded-xl p-4 mb-4" style={styles.cardShadow}>
           <View className="flex-row items-center mb-2">
             <Ionicons name="person-circle-outline" size={24} color="#2563EB" />
             <Text className="text-gray-700 ml-2 font-semibold">

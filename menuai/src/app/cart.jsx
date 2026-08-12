@@ -6,12 +6,39 @@ import {
   FlatList, 
   Pressable, 
   Image, 
-  Alert 
+  Alert,
+  StyleSheet
 } from "react-native";
 import { useCart } from "../../context/CartContext";
 import { getImageUrl } from "../../services/api";
 import { useAuth } from "../../context/AuthContext.js";
 import { Ionicons } from "@expo/vector-icons";
+
+// ✅ Sombras movidas a StyleSheet (evita el bug de NativeWind shadow-* + Expo Router
+// "Couldn't find a navigation context" causado por el CSS interop race condition)
+const styles = StyleSheet.create({
+  cardShadow: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  footerShadow: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  checkoutButtonShadow: {
+    shadowColor: "#2563EB",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+});
 
 export default function Cart() {
   const router = useRouter();
@@ -60,7 +87,10 @@ export default function Cart() {
   };
 
   const renderItem = ({ item }) => (
-    <View className="flex-row bg-white rounded-xl p-4 mb-3 border border-gray-100 shadow-sm">
+    <View 
+      className="flex-row bg-white rounded-xl p-4 mb-3 border border-gray-100"
+      style={styles.cardShadow}
+    >
       {item.imagen ? (
         <Image 
           source={{ uri: getImageUrl(item.imagen) }} 
@@ -112,7 +142,10 @@ export default function Cart() {
   if (!cart || cart.length === 0) {
     return (
       <View className="flex-1 items-center justify-center bg-gray-50 px-6">
-        <View className="bg-white w-full items-center py-12 px-6 rounded-3xl shadow-sm border border-gray-100">
+        <View 
+          className="bg-white w-full items-center py-12 px-6 rounded-3xl border border-gray-100"
+          style={styles.cardShadow}
+        >
           <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-4">
             <Ionicons name="cart-outline" size={48} color="#9CA3AF" />
           </View>
@@ -123,7 +156,7 @@ export default function Cart() {
             Aún no has agregado productos a tu carrito
           </Text>
           <Pressable 
-            className="rounded-2xl bg-blue-600 px-8 py-4 shadow-lg shadow-blue-200"
+            className="rounded-2xl bg-blue-600 px-8 py-4"
             onPress={() => router.push("/products")}
           >
             <View className="flex-row items-center">
@@ -160,7 +193,10 @@ export default function Cart() {
         showsVerticalScrollIndicator={false}
       />
 
-      <View className="bg-white p-4 border-t border-gray-200 shadow-lg">
+      <View 
+        className="bg-white p-4 border-t border-gray-200"
+        style={styles.footerShadow}
+      >
         {isAuthenticated && user && (
           <View className="flex-row items-center mb-3 pb-3 border-b border-gray-100">
             <Ionicons name="person-circle" size={24} color="#2563EB" />
@@ -179,6 +215,7 @@ export default function Cart() {
           </View>
           <Pressable
             className={`rounded-2xl py-4 px-8 ${isAuthenticated ? 'bg-green-600' : 'bg-gray-400'}`}
+            style={isAuthenticated ? styles.checkoutButtonShadow : undefined}
             onPress={handleCheckout}
           >
             <View className="flex-row items-center">
