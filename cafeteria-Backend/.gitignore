@@ -1,0 +1,9 @@
+# Python virtual environment
+venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+
+# local database
+cafeteria.db

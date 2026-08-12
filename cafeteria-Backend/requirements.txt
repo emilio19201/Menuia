@@ -1,0 +1,14 @@
+fastapi>=0.110.0
+uvicorn[standard]
+python-multipart
+sqlalchemy>=2.0.0
+pydantic[email]>=2.0.0
+python-dotenv
+python-jose[cryptography]
+bcrypt
+pandas
+opencv-python==4.9.0.80
+tf-keras==2.16.0
+deepface
+tensorflow-macos==2.16.2
+tensorflow-metal==1.2.0
