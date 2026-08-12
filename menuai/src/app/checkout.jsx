@@ -7,7 +7,7 @@ import { createOrder } from "../../services/api";
 
 export default function Checkout() {
   const { items, total, clearCart } = useCart();
-  const { usuario } = useAuth();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const handleConfirm = async () => {
@@ -18,16 +18,17 @@ export default function Checkout() {
         cantidad: i.cantidad,
         precio_unitario: i.producto.precio,
       }));
-      await createOrder({ usuario_id: usuario.id, detalles, total });
+      await createOrder({ usuario_id: user.id, detalles, total });
       clearCart();
       Alert.alert("¡Listo!", "Tu orden fue creada con éxito.", [
         { text: "Ver mis órdenes", onPress: () => router.replace("/orders") },
       ]);
     } catch (err) {
-      Alert.alert("Error", err.message);
-    } finally {
-      setLoading(false);
-    }
+  const msg = typeof err.message === 'string' 
+    ? err.message 
+    : JSON.stringify(err.message);
+  Alert.alert("Error", msg);
+}
   };
 
   return (

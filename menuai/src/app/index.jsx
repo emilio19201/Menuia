@@ -3,13 +3,13 @@ import { View, Text, Pressable } from "react-native";
 import { useAuth } from "../../context/AuthContext.js";
 
 export default function Index() {
-  const { isAuthenticated, usuario } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   return (
     <View className="flex-1 items-center justify-center bg-white px-6">
       <Text className="mb-2 text-4xl font-bold text-gray-900">Cafetería IA</Text>
       <Text className="mb-10 text-center text-base text-gray-500">
-        {isAuthenticated ? `Hola, ${usuario.nombre} 👋` : "Compra tus productos de la cafetería de forma rápida y sencilla."}
+        {isAuthenticated ? `Hola, ${user.nombre} 👋` : "Compra tus productos de la cafetería de forma rápida y sencilla."}
       </Text>
 
       {!isAuthenticated ? (

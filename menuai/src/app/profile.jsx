@@ -3,7 +3,7 @@ import { View, Text, Pressable, Alert } from "react-native";
 import { useAuth } from "../../context/AuthContext.js";
 
 export default function Profile() {
-  const { usuario, signOut, isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
     return (
@@ -23,7 +23,7 @@ export default function Profile() {
         text: "Salir",
         style: "destructive",
         onPress: async () => {
-          await signOut();
+          await logout();
           router.replace("/");
         },
       },
@@ -35,11 +35,11 @@ export default function Profile() {
       <View className="items-center mb-8">
         <View className="w-24 h-24 rounded-full bg-blue-100 items-center justify-center mb-4">
           <Text className="text-3xl font-bold text-blue-600">
-            {usuario.nombre?.charAt(0).toUpperCase() || "?"}
+            {user.nombre?.charAt(0).toUpperCase() || "?"}
           </Text>
         </View>
-        <Text className="text-2xl font-bold text-gray-900">{usuario.nombre}</Text>
-        <Text className="text-gray-500">{usuario.correo}</Text>
+        <Text className="text-2xl font-bold text-gray-900">{user.nombre}</Text>
+        <Text className="text-gray-500">{user.correo}</Text>
       </View>
 
       <Pressable className="mb-3 rounded-2xl border border-gray-200 py-4 flex-row justify-center" onPress={() => router.push("/orders")}>
@@ -52,7 +52,7 @@ export default function Profile() {
 
       <Pressable
         className="mb-3 rounded-2xl border border-blue-600 py-4"
-        onPress={() => router.push({ pathname: "/camera", params: { mode: "register", correo: usuario.correo } })}
+        onPress={() => router.push({ pathname: "/camera", params: { mode: "register", correo: user.correo } })}
       >
         <Text className="text-center font-semibold text-blue-600">Registrar mi rostro</Text>
       </Pressable>

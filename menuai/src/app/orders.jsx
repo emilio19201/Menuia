@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { View, Text, FlatList, ActivityIndicator, Pressable } from "react-native";
-import { getOrders } from "../../services/api";
+import { getUserOrders } from "../../services/api";
 import { useAuth } from "../../context/AuthContext.js";
 
 export default function Orders() {
-  const { usuario } = useAuth();
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -14,7 +14,7 @@ export default function Orders() {
   const load = async () => {
     try {
       setLoading(true);
-      setOrders((await getOrders(usuario?.id)) || []);
+      setOrders((await getUserOrders(user?.id)) || []);
     } finally {
       setLoading(false);
     }
