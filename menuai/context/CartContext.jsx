@@ -9,15 +9,18 @@ export const CartProvider = ({ children }) => {
   const [total, setTotal] = useState(0);
   const [cartCount, setCartCount] = useState(0);
 
+  // Cargar carrito al iniciar
   useEffect(() => {
     loadCart();
   }, []);
 
+  // Calcular totales cada vez que cambia el carrito
   useEffect(() => {
     calculateTotals();
     saveCart();
   }, [cart]);
 
+  // ============ CARGAR CARRITO ============
   const loadCart = async () => {
     try {
       const storedCart = await AsyncStorage.getItem('cart');
@@ -29,6 +32,7 @@ export const CartProvider = ({ children }) => {
     }
   };
 
+  // ============ GUARDAR CARRITO ============
   const saveCart = async () => {
     try {
       await AsyncStorage.setItem('cart', JSON.stringify(cart));
@@ -37,6 +41,7 @@ export const CartProvider = ({ children }) => {
     }
   };
 
+  // ============ CALCULAR TOTALES ============
   const calculateTotals = () => {
     const count = cart.reduce((sum, item) => sum + item.quantity, 0);
     const totalPrice = cart.reduce((sum, item) => sum + (item.precio * item.quantity), 0);
@@ -44,6 +49,7 @@ export const CartProvider = ({ children }) => {
     setTotal(totalPrice);
   };
 
+  // ============ AGREGAR AL CARRITO ============
   const addToCart = (product) => {
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id);
@@ -54,14 +60,23 @@ export const CartProvider = ({ children }) => {
             : item
         );
       }
-      return [...prev, { ...product, quantity: 1 }];
+      return [...prev, { 
+        id: product.id,
+        nombre: product.nombre,
+        precio: product.precio,
+        imagen: product.imagen,
+        stock: product.stock,
+        quantity: 1 
+      }];
     });
   };
 
+  // ============ ELIMINAR DEL CARRITO ============
   const removeFromCart = (productId) => {
     setCart(prev => prev.filter(item => item.id !== productId));
   };
 
+  // ============ ACTUALIZAR CANTIDAD ============
   const updateQuantity = (productId, quantity) => {
     if (quantity <= 0) {
       removeFromCart(productId);
@@ -76,8 +91,25 @@ export const CartProvider = ({ children }) => {
     );
   };
 
+  // ============ VACIAR CARRITO ============
   const clearCart = () => {
     setCart([]);
+  };
+
+  // ============ OBTENER ITEMS DEL CARRITO ============
+  const getCartItems = () => {
+    return cart;
+  };
+
+  // ============ VERIFICAR SI PRODUCTO ESTÁ EN CARRITO ============
+  const isInCart = (productId) => {
+    return cart.some(item => item.id === productId);
+  };
+
+  // ============ OBTENER CANTIDAD DE UN PRODUCTO ============
+  const getItemQuantity = (productId) => {
+    const item = cart.find(item => item.id === productId);
+    return item ? item.quantity : 0;
   };
 
   return (
@@ -90,6 +122,9 @@ export const CartProvider = ({ children }) => {
         removeFromCart,
         updateQuantity,
         clearCart,
+        getCartItems,
+        isInCart,
+        getItemQuantity,
       }}
     >
       {children}
@@ -97,6 +132,7 @@ export const CartProvider = ({ children }) => {
   );
 };
 
+// ============ HOOK PARA USAR EL CONTEXTO ============
 export const useCart = () => {
   const context = useContext(CartContext);
   if (!context) {

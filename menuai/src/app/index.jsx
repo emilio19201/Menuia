@@ -1,17 +1,33 @@
 // src/app/index.jsx
-import { router } from "expo-router";
-import { View, Text, Pressable } from "react-native";
+import { useRouter } from "expo-router";
+import { View, Text, Pressable, Alert } from "react-native";
 import { useAuth } from "../../context/AuthContext.js";
 
 export default function Index() {
-  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
+  const { isAuthenticated, user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    Alert.alert(
+      "Cerrar sesión",
+      "¿Estás seguro?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        { 
+          text: "Cerrar sesión", 
+          onPress: async () => {
+            await logout();
+            router.replace("/login");
+          },
+          style: "destructive" 
+        }
+      ]
+    );
+  };
 
   return (
     <View className="flex-1 bg-white">
-      {/* Contenido centrado */}
       <View className="flex-1 justify-center items-center px-8">
-        
-        {/* Logo con sombra */}
         <View className="items-center mb-10">
           <View className="w-32 h-32 bg-blue-100 rounded-3xl items-center justify-center mb-4 shadow-lg shadow-blue-200">
             <Text className="text-6xl">☕</Text>
@@ -25,23 +41,18 @@ export default function Index() {
           </Text>
         </View>
 
-        {/* Botones */}
         <View className="w-full gap-4">
           {!isAuthenticated ? (
-            <>
-              {/* Botón Iniciar sesión - Principal */}
-              <Pressable
-                className="w-full rounded-2xl bg-blue-600 py-4 active:opacity-80 shadow-lg shadow-blue-200"
-                onPress={() => router.push("/login")}
-              >
-                <Text className="text-center text-lg font-semibold text-white tracking-wide">
-                  Iniciar sesión
-                </Text>
-              </Pressable>
-            </>
+            <Pressable
+              className="w-full rounded-2xl bg-blue-600 py-4 active:opacity-80 shadow-lg shadow-blue-200"
+              onPress={() => router.push("/login")}
+            >
+              <Text className="text-center text-lg font-semibold text-white tracking-wide">
+                Iniciar sesión
+              </Text>
+            </Pressable>
           ) : (
             <>
-              {/* Botón Mi perfil (cuando está logueado) */}
               <Pressable
                 className="w-full rounded-2xl bg-blue-600 py-4 active:opacity-80 shadow-lg shadow-blue-200"
                 onPress={() => router.push("/profile")}
@@ -50,13 +61,9 @@ export default function Index() {
                   Mi perfil
                 </Text>
               </Pressable>
-
-              {/* Botón Cerrar sesión */}
               <Pressable
                 className="w-full rounded-2xl border-2 border-red-400 py-4 active:opacity-80"
-                onPress={() => {
-                  // Aquí va la función de logout
-                }}
+                onPress={handleLogout}
               >
                 <Text className="text-center text-lg font-semibold text-red-500 tracking-wide">
                   Cerrar sesión
@@ -66,7 +73,6 @@ export default function Index() {
           )}
         </View>
 
-        {/* Footer con versión */}
         <Text className="text-xs text-gray-300 mt-12">
           v1.0.0 · DeepFace
         </Text>

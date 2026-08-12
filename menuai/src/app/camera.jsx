@@ -11,7 +11,7 @@ export default function Camera() {
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { loginWithFace } = useAuth();
 
   console.log('📸 Camera screen - Correo recibido:', correo);
   console.log('📸 Camera screen - Mode:', mode);
@@ -78,7 +78,6 @@ export default function Camera() {
       }
       
       console.log('✅ 9. Login exitoso!');
-      await login(correo);
       router.replace("/products");
       
     } catch (err) {

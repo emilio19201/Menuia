@@ -1,7 +1,7 @@
 // src/context/AuthContext.js
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loginUser, registerUser, getUser } from '../services/api';
+import { loginUser, loginUserFacial, registerUser, getUser } from '../services/api'; // ✅ Agrega loginUserFacial
 
 export const AuthContext = createContext();
 
@@ -29,7 +29,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  
   const login = async (correo) => {
     try {
       const response = await loginUser(correo);
@@ -42,6 +41,24 @@ export const AuthProvider = ({ children }) => {
       }
       return { success: false, error: response.message || 'Error al iniciar sesión' };
     } catch (error) {
+      return { success: false, error: error.message };
+    }
+  };
+
+  // ============ LOGIN FACIAL ============
+  const loginWithFace = async (correo, imagenBase64) => {
+    try {
+      const response = await loginUserFacial(correo, imagenBase64);
+      if (response.success && response.usuario) {
+        await AsyncStorage.setItem('userId', String(response.usuario.id));
+        await AsyncStorage.setItem('user', JSON.stringify(response.usuario));
+        setUser(response.usuario);
+        setUserId(response.usuario.id);
+        return { success: true };
+      }
+      return { success: false, error: response.message || 'Rostro no reconocido' };
+    } catch (error) {
+      console.error('Facial login error:', error);
       return { success: false, error: error.message };
     }
   };
@@ -79,7 +96,8 @@ export const AuthProvider = ({ children }) => {
         user,
         userId,
         loading,
-        login,          
+        login,
+        loginWithFace, // ✅ Agregado
         register,
         logout,
         isAuthenticated: !!user && !!userId,
@@ -90,7 +108,6 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Hook para usar el contexto
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

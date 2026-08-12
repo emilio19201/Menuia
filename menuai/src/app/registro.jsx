@@ -1,9 +1,11 @@
+// src/app/registro.jsx
 import { useState } from "react";
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { View, Text, TextInput, Pressable, Alert } from "react-native";
 import { registerUser } from "../../services/api";
 
 export default function Registro() {
+  const router = useRouter();
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [loading, setLoading] = useState(false);

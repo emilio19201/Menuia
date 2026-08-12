@@ -1,6 +1,6 @@
 // src/app/login.jsx
 import { useState } from 'react';
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { 
   View, 
   Text, 
@@ -17,6 +17,7 @@ import { useAuth } from '../../context/AuthContext.js';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function Login() {
+  const router = useRouter();
   const [correo, setCorreo] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -40,7 +41,7 @@ export default function Login() {
 
   const handleFacialLogin = () => {
     if (!correo.trim()) {
-      Alert.alert('Error', 'Ingresa tu correo antes del reconocimiento facial');
+      Alert.alert('Error', 'Ingresa tu correo primero');
       return;
     }
     router.push({
@@ -56,7 +57,6 @@ export default function Login() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View className="flex-1 justify-center px-8">
-          {/* Logo */}
           <View className="items-center mb-8">
             <View className="w-24 h-24 bg-blue-100 rounded-2xl items-center justify-center mb-4">
               <Ionicons name="cafe" size={48} color="#2563EB" />
@@ -65,7 +65,6 @@ export default function Login() {
             <Text className="text-gray-500 mt-1">Inicia sesión para continuar</Text>
           </View>
 
-          {/* Email */}
           <View className="mb-6">
             <Text className="text-sm font-medium text-gray-700 mb-1">Correo electrónico</Text>
             <View className="flex-row items-center bg-gray-50 rounded-xl px-4 border border-gray-200">
@@ -82,7 +81,6 @@ export default function Login() {
             </View>
           </View>
 
-          {/* Login Button */}
           <Pressable
             className={`w-full rounded-2xl py-4 ${loading ? 'bg-blue-400' : 'bg-blue-600'}`}
             onPress={handleLogin}
@@ -97,7 +95,6 @@ export default function Login() {
             )}
           </Pressable>
 
-          {/* Register Link */}
           <View className="flex-row justify-center mt-6">
             <Text className="text-gray-600">¿No tienes cuenta? </Text>
             <Pressable onPress={() => router.push('/registro')}>
@@ -105,7 +102,6 @@ export default function Login() {
             </Pressable>
           </View>
 
-          {/* Facial Login */}
           <View className="mt-8">
             <View className="flex-row items-center">
               <View className="flex-1 h-px bg-gray-200" />
